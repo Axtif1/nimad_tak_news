@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "build": "node scripts/build-vercel.js",
     "import:export": "node scripts/import-instagram.js",
     "import:api": "node scripts/import-instagram.js --api"
   },
