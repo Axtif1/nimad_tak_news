@@ -1,63 +1,75 @@
-/* ==========================================================================
-   Editorial Design Tokens — Nimad Tak News
-   Palette aligned to logo: Signal Red (#E10600), Jet Black (#0D0D0D), Crisp Paper
-   ========================================================================== */
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  /* Paper & Surface Palette */
   --bg-paper: #FCFAF7;
   --bg-paper-alt: #F3EFEA;
   --bg-paper-inset: #E8E2DA;
-  --bg-elevated: #FFFFFF;
-
-  /* Ink Hierarchy */
   --ink-primary: #0D0D0D;
   --ink-secondary: #2B2A28;
   --ink-muted: #57534E;
   --ink-subtle: #76716A;
-
-  /* Hairline Rules & Borders */
   --rule-hairline: #D5CFC7;
   --rule-medium: #9C958B;
   --rule-strong: #0D0D0D;
-
-  /* Brand Accent — Signal Red matching Nimad Tak logo */
   --accent: #E10600;
   --accent-hover: #B30500;
   --accent-ink: #FFFFFF;
-
-  /* Typography Stacks (including Hindi Devanagari support) */
   --font-display: "Playfair Display", "Noto Serif Devanagari", Georgia, "Times New Roman", serif;
   --font-serif: "Source Serif 4", "Noto Serif Devanagari", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", "Noto Sans Devanagari", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  /* Layout & Spacing */
-  --container-max: 1320px;
-  --article-max: 680px;
-  --gutter: 24px;
-  --col-gap: 28px;
-
-  /* Transitions — subtle fade only */
-  --fade-fast: 140ms ease;
 }
 
 [data-theme="dark"] {
   --bg-paper: #0E0E0E;
   --bg-paper-alt: #171717;
   --bg-paper-inset: #222222;
-  --bg-elevated: #1C1C1C;
-
   --ink-primary: #F5F3EF;
   --ink-secondary: #D4D0C8;
   --ink-muted: #9E9990;
   --ink-subtle: #78736B;
-
   --rule-hairline: #2B2B2B;
   --rule-medium: #474747;
   --rule-strong: #F5F3EF;
-
   --accent: #FF241E;
   --accent-hover: #FF4C47;
   --accent-ink: #FFFFFF;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
 }

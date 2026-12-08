@@ -177,7 +177,7 @@ function copyExportMedia(exportRoot, uri, id) {
     fs.copyFileSync(srcPath, destPath);
   }
 
-  const publicUrl = `/public/news/${safeName}`;
+  const publicUrl = `/news/${safeName}`;
   return isVideo
     ? { image: "", videoUrl: publicUrl }
     : { image: publicUrl, videoUrl: null };
