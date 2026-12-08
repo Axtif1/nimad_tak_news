@@ -91,6 +91,32 @@
     <div class="mobile-drawer" id="mobile-drawer">
       <div class="container">
         <ul class="mobile-drawer__list" id="mobile-drawer-links"></ul>
+        <div class="mobile-drawer__utilities">
+          <div class="mobile-drawer__meta-row">
+            <time id="mobile-utility-date"></time>
+            <span id="mobile-weather-text" style="font-family: var(--font-mono);">27°C, Clear</span>
+          </div>
+          <div class="mobile-drawer__meta-row">
+            <select id="mobile-edition-select" class="utility-select" aria-label="Select city edition">
+              <option value="Khargone">Khargone</option>
+              <option value="Sendhwa">Sendhwa</option>
+              <option value="Barwani">Barwani</option>
+              <option value="Khandwa">Khandwa</option>
+              <option value="Burhanpur">Burhanpur</option>
+            </select>
+            <a id="mobile-ig-link" href="https://www.instagram.com/nimadtaknews" target="_blank" rel="noopener noreferrer" style="font-weight: 600; color: var(--ink-primary);">@nimadtaknews (57.2K)</a>
+          </div>
+          <div class="mobile-drawer__controls-row">
+            <div class="lang-toggle" role="group" aria-label="Language toggle">
+              <button type="button" class="lang-toggle__btn" data-lang="en">EN</button>
+              <button type="button" class="lang-toggle__btn is-active" data-lang="hi">हिन्दी</button>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" id="mobile-theme-toggle" class="btn-rect btn-rect--sm">DARK</button>
+              <a href="/admin" class="btn-rect btn-rect--sm btn-rect--solid">ADMIN</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </nav>

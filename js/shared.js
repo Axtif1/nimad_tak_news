@@ -152,11 +152,13 @@
     state.theme = theme;
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("nimad_theme", theme);
-    const btn = document.getElementById("theme-toggle");
-    if (btn) {
-      btn.textContent = theme === "dark" ? "PAPER" : "DARK";
-      btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
-    }
+    ["theme-toggle", "mobile-theme-toggle"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.textContent = theme === "dark" ? "PAPER" : "DARK";
+        btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      }
+    });
   }
 
   function applyEdition(city) {
@@ -164,11 +166,15 @@
     state.edition = edition.city;
     localStorage.setItem("nimad_edition", edition.city);
 
-    const select = document.getElementById("edition-select");
-    if (select) select.value = edition.city;
+    ["edition-select", "mobile-edition-select"].forEach((id) => {
+      const select = document.getElementById(id);
+      if (select) select.value = edition.city;
+    });
 
-    const weatherEl = document.getElementById("weather-text");
-    if (weatherEl) weatherEl.textContent = edition.weather;
+    ["weather-text", "mobile-weather-text"].forEach((id) => {
+      const weatherEl = document.getElementById(id);
+      if (weatherEl) weatherEl.textContent = edition.weather;
+    });
   }
 
   function applySiteConfig() {
@@ -203,14 +209,19 @@
     }
 
     // Utility date
-    const dateEl = document.getElementById("utility-date");
-    if (dateEl) dateEl.textContent = formatUtilityDate();
+    const formattedDate = formatUtilityDate();
+    ["utility-date", "mobile-utility-date"].forEach((id) => {
+      const dateEl = document.getElementById(id);
+      if (dateEl) dateEl.textContent = formattedDate;
+    });
 
-    const utilIg = document.getElementById("utility-ig-link");
-    if (utilIg) {
-      utilIg.href = s.instagram;
-      utilIg.textContent = `${s.handle} (${s.followers})`;
-    }
+    ["utility-ig-link", "mobile-ig-link"].forEach((id) => {
+      const utilIg = document.getElementById(id);
+      if (utilIg) {
+        utilIg.href = s.instagram;
+        utilIg.textContent = `${s.handle} (${s.followers})`;
+      }
+    });
 
     const breakingLabel = document.getElementById("breaking-label");
     if (breakingLabel) breakingLabel.textContent = strings.breakingLabel;
@@ -357,21 +368,25 @@
     await loadData();
 
     applyTheme(state.theme);
-    const themeBtn = document.getElementById("theme-toggle");
-    if (themeBtn) {
-      themeBtn.addEventListener("click", () => {
-        applyTheme(state.theme === "dark" ? "light" : "dark");
-      });
-    }
+    ["theme-toggle", "mobile-theme-toggle"].forEach((id) => {
+      const themeBtn = document.getElementById(id);
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          applyTheme(state.theme === "dark" ? "light" : "dark");
+        });
+      }
+    });
 
     applyEdition(state.edition);
-    const editionSelect = document.getElementById("edition-select");
-    if (editionSelect) {
-      editionSelect.addEventListener("change", (e) => {
-        applyEdition(e.target.value);
-        showNotice(`Switched to ${e.target.value} Desk.`);
-      });
-    }
+    ["edition-select", "mobile-edition-select"].forEach((id) => {
+      const editionSelect = document.getElementById(id);
+      if (editionSelect) {
+        editionSelect.addEventListener("change", (e) => {
+          applyEdition(e.target.value);
+          showNotice(`Switched to ${e.target.value} Desk.`);
+        });
+      }
+    });
 
     document.querySelectorAll(".lang-toggle__btn").forEach((btn) => {
       btn.addEventListener("click", () => {
