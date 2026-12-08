@@ -226,7 +226,10 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === "object" && req.body !== null ? req.body : {};
 
     if (req.method === "GET" && route === "me") {
-      return sendJson(res, 200, { authenticated: isAuthenticated(req) });
+      return sendJson(res, 200, {
+        authenticated: isAuthenticated(req),
+        storageMode: process.env.GITHUB_TOKEN ? "github" : "vercel-readonly"
+      });
     }
 
     if (req.method === "POST" && route === "login") {
@@ -374,6 +377,48 @@ module.exports = async function handler(req, res) {
 
       await githubPutFile(repoPath, match[2], `Admin image upload: ${outName}`, null);
       return sendJson(res, 200, { path: `/${repoPath}` });
+    }
+
+    if (req.method === "GET" && route === "site") {
+      if (process.env.GITHUB_TOKEN) {
+        const file = await githubGetFile("config/site.json");
+        if (file && file.content) {
+          return sendJson(res, 200, { site: JSON.parse(file.content) });
+        }
+      }
+      return sendJson(res, 200, { site: readLocalJson("config/site.json", {}) });
+    }
+
+    if (req.method === "POST" && route === "site") {
+      let current = readLocalJson("config/site.json", {});
+      let sha = null;
+      if (process.env.GITHUB_TOKEN) {
+        const file = await githubGetFile("config/site.json");
+        if (file && file.content) {
+          current = JSON.parse(file.content);
+          sha = file.sha;
+        }
+      }
+      const updated = {
+        ...current,
+        name: String(body.name ?? current.name).trim(),
+        nameHindi: String(body.nameHindi ?? current.nameHindi).trim(),
+        handle: String(body.handle ?? current.handle).trim(),
+        editor: String(body.editor ?? current.editor).trim(),
+        tagline: String(body.tagline ?? current.tagline).trim(),
+        description: String(body.description ?? current.description).trim(),
+        followers: String(body.followers ?? current.followers).trim(),
+        posts: String(body.posts ?? current.posts).trim(),
+        instagram: String(body.instagram ?? current.instagram).trim(),
+        promotions: String(body.promotions ?? current.promotions).trim()
+      };
+      await githubPutFile(
+        "config/site.json",
+        Buffer.from(JSON.stringify(updated, null, 2), "utf8").toString("base64"),
+        "Admin update: config/site.json",
+        sha
+      );
+      return sendJson(res, 200, { site: updated });
     }
 
     return sendJson(res, 404, { error: "API route not found." });

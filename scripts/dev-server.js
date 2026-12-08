@@ -245,7 +245,10 @@ function parseBulkBlocks(rawText) {
 
 async function handleApi(req, res, pathname) {
   if (req.method === "GET" && pathname === "/api/admin/me") {
-    return sendJson(res, 200, { authenticated: isAuthenticated(req) });
+    return sendJson(res, 200, {
+      authenticated: isAuthenticated(req),
+      storageMode: "local"
+    });
   }
 
   if (req.method === "POST" && pathname === "/api/admin/login") {
@@ -380,6 +383,30 @@ async function handleApi(req, res, pathname) {
     fs.mkdirSync(PUBLIC_NEWS_DIR, { recursive: true });
     fs.writeFileSync(path.join(PUBLIC_NEWS_DIR, outName), Buffer.from(match[2], "base64"));
     return sendJson(res, 200, { path: `/public/news/${outName}` });
+  }
+
+  if (req.method === "GET" && pathname === "/api/admin/site") {
+    return sendJson(res, 200, { site: readSiteConfig() });
+  }
+
+  if (req.method === "POST" && pathname === "/api/admin/site") {
+    const payload = await readJsonBody(req);
+    const current = readSiteConfig();
+    const updated = {
+      ...current,
+      name: String(payload.name ?? current.name).trim(),
+      nameHindi: String(payload.nameHindi ?? current.nameHindi).trim(),
+      handle: String(payload.handle ?? current.handle).trim(),
+      editor: String(payload.editor ?? current.editor).trim(),
+      tagline: String(payload.tagline ?? current.tagline).trim(),
+      description: String(payload.description ?? current.description).trim(),
+      followers: String(payload.followers ?? current.followers).trim(),
+      posts: String(payload.posts ?? current.posts).trim(),
+      instagram: String(payload.instagram ?? current.instagram).trim(),
+      promotions: String(payload.promotions ?? current.promotions).trim()
+    };
+    fs.writeFileSync(SITE_FILE, JSON.stringify(updated, null, 2), "utf8");
+    return sendJson(res, 200, { site: updated });
   }
 
   return sendJson(res, 404, { error: "API route not found." });

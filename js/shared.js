@@ -485,29 +485,6 @@
       });
     }
 
-    const prevBtn = document.getElementById("ticker-prev");
-    const pauseBtn = document.getElementById("ticker-pause");
-    const nextBtn = document.getElementById("ticker-next");
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => nudgeTicker(-260));
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => nudgeTicker(260));
-    }
-    if (pauseBtn) {
-      pauseBtn.addEventListener("click", () => {
-        state.tickerPaused = !state.tickerPaused;
-        pauseBtn.setAttribute("aria-pressed", String(state.tickerPaused));
-        pauseBtn.setAttribute(
-          "aria-label",
-          state.tickerPaused ? "Resume breaking ticker" : "Pause breaking ticker"
-        );
-        pauseBtn.innerHTML = state.tickerPaused
-          ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20" /></svg>'
-          : '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" /><rect x="14" y="4" width="5" height="16" /></svg>';
-      });
-    }
-
     const tickerRegion = document.querySelector(".breaking-strip");
     if (tickerRegion) {
       tickerRegion.addEventListener("mouseenter", () => {
