@@ -67,8 +67,11 @@
     lang: localStorage.getItem("nimad_lang") || "hi",
     theme: localStorage.getItem("nimad_theme") || "light",
     edition: localStorage.getItem("nimad_edition") || "Khargone",
-    tickerIndex: 0,
-    tickerTimer: null,
+    tickerOffset: 0,
+    tickerRaf: null,
+    tickerLastTs: 0,
+    tickerPaused: false,
+    tickerHoverPaused: false,
     activeSection: "home",
     onSectionSelect: null,
     onSearch: null,
@@ -305,33 +308,73 @@
   }
 
   function renderTicker() {
-    const timeEl = document.getElementById("breaking-time");
-    const linkEl = document.getElementById("breaking-headline");
-    if (!timeEl || !linkEl) return;
+    const contentEl = document.getElementById("breaking-content");
+    if (!contentEl) return;
 
     const items = state.news;
-    if (!items.length) {
-      timeEl.textContent = state.site.handle;
-      linkEl.textContent = `${state.site.description} — Import posts via /scripts/import-instagram.js or publish from /admin.`;
-      linkEl.href = "/admin";
-      return;
-    }
+    const entries = items.length
+      ? items.slice(0, 8).map((item) => ({
+          time: formatRelativeTime(item.publishedAt) || "LATEST",
+          title: item.title,
+          href: `/article.html?id=${encodeURIComponent(item.id)}`
+        }))
+      : [
+          {
+            time: state.site.handle,
+            title: `${state.site.description} — Import posts via /scripts/import-instagram.js or publish from /admin.`,
+            href: "/admin"
+          }
+        ];
 
-    const latest = items.slice(0, 6);
-    const item = latest[state.tickerIndex % latest.length];
-    timeEl.textContent = formatRelativeTime(item.publishedAt) || "LATEST";
-    linkEl.textContent = item.title;
-    linkEl.href = `/article.html?id=${encodeURIComponent(item.id)}`;
+    const buildSet = (isClone) =>
+      entries
+        .map(
+          (entry) =>
+            `<a href="${entry.href}" class="breaking-ticker__item"${isClone ? ' aria-hidden="true" tabindex="-1"' : ""}>` +
+            `<span class="breaking-strip__time">${escapeHtml(entry.time)}</span>` +
+            `<span class="breaking-strip__headline">${escapeHtml(entry.title)}</span>` +
+            `</a><span class="breaking-ticker__sep" aria-hidden="true">■</span>`
+        )
+        .join("");
+
+    contentEl.innerHTML = `<div class="breaking-ticker__track" id="breaking-ticker-track">${buildSet(false)}${buildSet(true)}</div>`;
+    state.tickerOffset = 0;
+  }
+
+  function stepTicker(ts) {
+    const track = document.getElementById("breaking-ticker-track");
+    if (track) {
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!state.tickerPaused && !state.tickerHoverPaused && !reducedMotion) {
+        if (state.tickerLastTs) {
+          const dt = Math.min(0.05, (ts - state.tickerLastTs) / 1000);
+          const halfWidth = track.scrollWidth / 2;
+          if (halfWidth > 0) {
+            state.tickerOffset = (state.tickerOffset + dt * 52) % halfWidth;
+            track.style.transform = `translate3d(-${state.tickerOffset}px, 0, 0)`;
+          }
+        }
+        state.tickerLastTs = ts;
+      } else {
+        state.tickerLastTs = ts;
+      }
+    }
+    state.tickerRaf = requestAnimationFrame(stepTicker);
   }
 
   function startTicker() {
-    clearInterval(state.tickerTimer);
-    state.tickerTimer = setInterval(() => {
-      if (state.news.length > 1) {
-        state.tickerIndex = (state.tickerIndex + 1) % Math.min(state.news.length, 6);
-        renderTicker();
-      }
-    }, 7000);
+    if (state.tickerRaf) cancelAnimationFrame(state.tickerRaf);
+    state.tickerLastTs = 0;
+    state.tickerRaf = requestAnimationFrame(stepTicker);
+  }
+
+  function nudgeTicker(deltaPx) {
+    const track = document.getElementById("breaking-ticker-track");
+    if (!track) return;
+    const halfWidth = track.scrollWidth / 2;
+    if (halfWidth <= 0) return;
+    state.tickerOffset = ((state.tickerOffset + deltaPx) % halfWidth + halfWidth) % halfWidth;
+    track.style.transform = `translate3d(-${state.tickerOffset}px, 0, 0)`;
   }
 
   function closeMobileDrawer() {
@@ -443,32 +486,42 @@
     }
 
     const prevBtn = document.getElementById("ticker-prev");
+    const pauseBtn = document.getElementById("ticker-pause");
     const nextBtn = document.getElementById("ticker-next");
     if (prevBtn) {
-      prevBtn.addEventListener("click", () => {
-        const len = Math.min(state.news.length, 6);
-        if (len > 1) {
-          state.tickerIndex = (state.tickerIndex - 1 + len) % len;
-          renderTicker();
-          startTicker();
-        }
-      });
+      prevBtn.addEventListener("click", () => nudgeTicker(-260));
     }
     if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        const len = Math.min(state.news.length, 6);
-        if (len > 1) {
-          state.tickerIndex = (state.tickerIndex + 1) % len;
-          renderTicker();
-          startTicker();
-        }
+      nextBtn.addEventListener("click", () => nudgeTicker(260));
+    }
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", () => {
+        state.tickerPaused = !state.tickerPaused;
+        pauseBtn.setAttribute("aria-pressed", String(state.tickerPaused));
+        pauseBtn.setAttribute(
+          "aria-label",
+          state.tickerPaused ? "Resume breaking ticker" : "Pause breaking ticker"
+        );
+        pauseBtn.innerHTML = state.tickerPaused
+          ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20" /></svg>'
+          : '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" /><rect x="14" y="4" width="5" height="16" /></svg>';
       });
     }
 
     const tickerRegion = document.querySelector(".breaking-strip");
     if (tickerRegion) {
-      tickerRegion.addEventListener("mouseenter", () => clearInterval(state.tickerTimer));
-      tickerRegion.addEventListener("mouseleave", startTicker);
+      tickerRegion.addEventListener("mouseenter", () => {
+        state.tickerHoverPaused = true;
+      });
+      tickerRegion.addEventListener("mouseleave", () => {
+        state.tickerHoverPaused = false;
+      });
+      tickerRegion.addEventListener("focusin", () => {
+        state.tickerHoverPaused = true;
+      });
+      tickerRegion.addEventListener("focusout", () => {
+        state.tickerHoverPaused = false;
+      });
     }
 
     applyLanguage(state.lang);
