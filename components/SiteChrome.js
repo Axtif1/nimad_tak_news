@@ -378,8 +378,8 @@ export function SiteHeader({ breakingNews = [], onSectionSelect, onSearchSubmit,
           onFocus={() => { hoverPausedRef.current = true; }}
           onBlur={() => { hoverPausedRef.current = false; }}
         >
-          <div className={`${CONTAINER} flex items-stretch min-h-9`}>
-            <span className="inline-flex items-center px-2 sm:px-3 bg-[var(--accent)] text-[var(--accent-ink)] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] shrink-0">
+          <div className="w-full px-0 flex items-stretch min-h-9">
+            <span className="inline-flex items-center px-3 bg-[var(--accent)] text-[var(--accent-ink)] text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.12em] shrink-0">
               {strings.breakingLabel}
             </span>
             <div className="flex-1 flex items-center px-3 min-w-0 overflow-hidden text-[13px] leading-[1.35]">
