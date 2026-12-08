@@ -1,5 +1,4 @@
 .env
 node_modules/
-public/news/*
-!public/news/.gitkeep
 *.log
+.vercel

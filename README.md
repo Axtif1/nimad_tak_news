@@ -105,3 +105,17 @@ Update `INSTAGRAM_ACCESS_TOKEN` in `.env` with the new `access_token` returned.
    सेंधवा पुलिस ने अवैध परिवहन पर की बड़ी कार्रवाई
    मुखबिर की सूचना पर थाना प्रभारी ने टीम के साथ घेराबंदी की।
    ```
+
+---
+
+## 5. Deploying to Vercel
+
+This project includes `vercel.json` and a serverless `/api/admin` handler (`api/admin.js`) so you can deploy directly from GitHub (`Axtif1/News`):
+
+1. Go to `https://vercel.com/new` and import your GitHub repository (`Axtif1/News`).
+2. Leave **Framework Preset** as **Other** and **Output Directory** blank (root static + serverless `/api`).
+3. Add **Environment Variables** in Vercel Project Settings:
+   - `ADMIN_PASSWORD` — password to unlock `/admin`
+   - `SESSION_SECRET` — random secret string for admin session cookies
+   - *(Optional, for live editing from `/admin` on Vercel)* `GITHUB_TOKEN` (fine-grained token with `Contents: Read & write` on `Axtif1/News`), `GITHUB_REPO=Axtif1/News`, `GITHUB_BRANCH=main`.
+4. Click **Deploy**. Any push to `main` (or save in `/admin` when `GITHUB_TOKEN` is set) automatically updates the live site.
