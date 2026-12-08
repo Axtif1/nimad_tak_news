@@ -2,9 +2,8 @@
   "name": "nimad-tak-news",
   "version": "1.0.0",
   "description": "Nimad Tak News — Broadsheet editorial portal with Instagram export/Graph API import and admin desk",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node scripts/dev-server.js",
     "build": "node scripts/build-vercel.js",
     "import:export": "node scripts/import-instagram.js",
     "import:api": "node scripts/import-instagram.js --api"

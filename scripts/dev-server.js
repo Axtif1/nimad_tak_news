@@ -11,7 +11,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const ROOT_DIR = __dirname;
+const ROOT_DIR = path.resolve(__dirname, "..");
 const ENV_FILE = path.join(ROOT_DIR, ".env");
 const NEWS_FILE = path.join(ROOT_DIR, "data", "news.json");
 const SITE_FILE = path.join(ROOT_DIR, "config", "site.json");
